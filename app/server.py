@@ -15,7 +15,7 @@ from PIL import Image
 
 import extractor as E
 
-VERSION = "v1.0"
+VERSION = "v1.1"
 JOBS_DIR = os.environ.get("JOBS_DIR", "/tmp/productcut_jobs")
 KEEP_SECONDS = int(os.environ.get("KEEP_SECONDS", "3600"))
 MAX_MB = int(os.environ.get("MAX_MB", "200"))

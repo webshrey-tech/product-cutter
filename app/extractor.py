@@ -320,14 +320,22 @@ def make_variant(src_path, page_index, mode, removals=None):
     page = pdf.pages[page_index]
     geom = PageGeom(page)
     cl = Cleaner(pdf, geom, mode, removals)
-    cl.run_page(page)
-    # keep only this page -> smaller, faster render
-    keep = pikepdf.Pdf.new()
-    keep.pages.append(page)
-    if "/OCProperties" in pdf.Root:
-        keep.Root.OCProperties = keep.copy_foreign(pdf.Root.OCProperties)
+    try:
+        cl.run_page(page)
+    except Exception:
+        # unusual content stream: fall back to the page as it is (shape finding still works)
+        import traceback
+        traceback.print_exc()
+        pdf.close()
+        pdf = pikepdf.open(src_path)
+        page = pdf.pages[page_index]
+    # keep only this page -> smaller, faster render (layers / resources stay intact)
+    for i in reversed(range(len(pdf.pages))):
+        if i != page_index:
+            del pdf.pages[i]
     buf = io.BytesIO()
-    keep.save(buf)
+    pdf.save(buf)
+    pdf.close()
     return buf.getvalue(), cl.cands, geom
 
 
