@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product Cutter {{VERSION}}</title>
+<style>
+  :root{--ink:#1d2433;--muted:#667085;--line:#e4e7ec;--bg:#f6f7f9;--card:#fff;--accent:#1f5eff;--accent-ink:#fff;--ok:#12805c;--err:#b42318;--errbg:#fef3f2}
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+  header{background:#0f172a;color:#fff;padding:14px 24px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  header h1{font-size:19px;margin:0;font-weight:650;letter-spacing:.2px}
+  .ver{background:#334155;border-radius:20px;padding:2px 10px;font-size:12.5px;font-weight:600}
+  header .sub{color:#cbd5e1;font-size:13px;margin-left:auto}
+  main{max-width:1240px;margin:0 auto;padding:20px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:18px}
+  .row{display:flex;flex-wrap:wrap;gap:18px 28px;align-items:center}
+  .group{display:flex;flex-direction:column;gap:6px}
+  .group>.lbl{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:650}
+  .opts{display:flex;gap:14px;flex-wrap:wrap}
+  label.chk{display:flex;gap:7px;align-items:center;cursor:pointer;user-select:none;padding:7px 12px;border:1px solid var(--line);border-radius:9px;background:#fff}
+  label.chk input{width:17px;height:17px;accent-color:var(--accent)}
+  button,.btn{font:inherit;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;padding:9px 16px;cursor:pointer;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+  button:hover{border-color:#c4c9d2}
+  button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  button.primary:disabled{opacity:.5;cursor:not-allowed}
+  button.big{padding:12px 22px;font-size:16px}
+  .file-name{font-weight:600;word-break:break-all}
+  .type{display:inline-block;padding:3px 10px;border-radius:20px;background:#eef2ff;color:#3730a3;font-size:13px;font-weight:650}
+  .type.none{background:#f2f4f7;color:var(--muted)}
+  .bar{height:12px;border-radius:8px;background:#eaecf0;overflow:hidden;margin-top:14px}
+  .bar>div{height:100%;width:0;background:linear-gradient(90deg,#1f5eff,#5b8cff);transition:width .3s}
+  .msg{margin-top:10px;min-height:22px;font-weight:550}
+  .msg.err{color:var(--err);background:var(--errbg);padding:10px 12px;border-radius:9px;border:1px solid #fecdca}
+  .msg.ok{color:var(--ok)}
+  .results-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+  .results-head h2{margin:0;font-size:18px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:9px}
+  .pv{border-radius:8px;border:1px solid var(--line);aspect-ratio:720/1000;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#fff}
+  .pv.checker{background-color:#fff;background-image:linear-gradient(45deg,#e7e9ee 25%,transparent 25%),linear-gradient(-45deg,#e7e9ee 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#e7e9ee 75%),linear-gradient(-45deg,transparent 75%,#e7e9ee 75%);background-size:16px 16px;background-position:0 0,0 8px,8px -8px,-8px 0}
+  .pv img{max-width:100%;max-height:100%;display:block;outline:1px dashed #b8c0cc}
+  .card .name{font-weight:700}
+  .card .meta{font-size:12.5px;color:var(--muted)}
+  .card select{font:inherit;padding:7px;border-radius:8px;border:1px solid var(--line);width:100%}
+  .dl{display:flex;gap:8px;flex-wrap:wrap}
+  .dl button{flex:1;justify-content:center;padding:7px 10px}
+  .section-title{margin:22px 0 10px;font-size:15px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  .steps{margin:0;padding-left:20px;color:#344054}
+  .steps li{margin:3px 0}
+  .hint{color:var(--muted);font-size:13px}
+  .hidden{display:none!important}
+  @media (max-width:640px){main{padding:12px}.panel{padding:14px}header .sub{margin-left:0}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Product Cutter</h1><span class="ver" id="ver">{{VERSION}}</span>
+  <span class="sub">Cut clean product images from PDF / CDR sheets</span>
+</header>
+<main>
+  <section class="panel">
+    <div class="row">
+      <div class="group">
+        <span class="lbl">1. File</span>
+        <div class="row" style="gap:12px">
+          <button class="primary" id="pick">Upload File</button>
+          <input type="file" id="file" accept=".pdf,.cdr,application/pdf" class="hidden">
+          <span class="file-name" id="fname">No file chosen</span>
+          <span class="type none" id="ftype">Type: –</span>
+        </div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:16px">
+      <div class="group">
+        <span class="lbl">2. Format</span>
+        <div class="opts">
+          <label class="chk"><input type="checkbox" id="png" checked> PNG <span class="hint">(transparent)</span></label>
+          <label class="chk"><input type="checkbox" id="jpg"> JPG <span class="hint">(white)</span></label>
+        </div>
+      </div>
+      <div class="group">
+        <span class="lbl">DPI</span>
+        <div class="opts">
+          <label class="chk"><input type="radio" name="dpi" value="72"> 72</label>
+          <label class="chk"><input type="radio" name="dpi" value="150"> 150</label>
+          <label class="chk"><input type="radio" name="dpi" value="300" checked> 300</label>
+        </div>
+      </div>
+      <div class="group">
+        <span class="lbl">Optional extras (off by default)</span>
+        <div class="opts">
+          <label class="chk"><input type="checkbox" id="x_smalls"> Small logos / icons</label>
+          <label class="chk"><input type="checkbox" id="x_pictures"> Pictures stored in file</label>
+          <label class="chk"><input type="checkbox" id="x_pages"> Full pages</label>
+        </div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:18px">
+      <button class="primary big" id="go" disabled>Extract Images</button>
+      <span class="hint">One file at a time. Files are deleted from the server after 1 hour.</span>
+    </div>
+    <div class="bar"><div id="barfill"></div></div>
+    <div class="msg" id="msg"></div>
+  </section>
+
+  <section class="panel hidden" id="results">
+    <div class="results-head">
+      <h2 id="rtitle">Products</h2>
+      <button class="primary" id="zip">Download all as ZIP</button>
+      <span class="hint" id="ziphint"></span>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div id="extras"></div>
+  </section>
+
+  <section class="panel">
+    <strong>How to use</strong>
+    <ol class="steps">
+      <li>Click <b>Upload File</b> and choose one PDF or CDR sheet.</li>
+      <li>Tick <b>PNG</b>, <b>JPG</b> or both. Keep DPI at <b>300</b> for Photoshop.</li>
+      <li>Click <b>Extract Images</b> and wait for the bar to finish.</li>
+      <li>Check every product. If a size is wrong (e.g. shorts shown as a shirt), change it in the box under the picture.</li>
+      <li>Download one image, or click <b>Download all as ZIP</b> (it also has a copy of your file).</li>
+    </ol>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let file = null, job = null, meta = null, presets = {}, sizes = {}, pictures = null;
+
+fetch('/api/presets').then(r => r.json()).then(p => presets = p);
+
+$('pick').onclick = () => $('file').click();
+$('file').onchange = () => {
+  file = $('file').files[0] || null;
+  $('fname').textContent = file ? file.name : 'No file chosen';
+  setType(null);
+  $('go').disabled = !file;
+  setMsg('');
+  if (file) sniff(file);
+};
+
+function setType(t){ const el = $('ftype'); el.textContent = 'Type: ' + (t || '–'); el.className = 'type' + (t ? '' : ' none'); }
+function setMsg(t, cls){ const m = $('msg'); m.textContent = t; m.className = 'msg' + (cls ? ' ' + cls : ''); }
+function setBar(p){ $('barfill').style.width = Math.max(0, Math.min(100, p)) + '%'; }
+
+// look inside the file (first bytes), not only at the name
+async function sniff(f){
+  const b = new Uint8Array(await f.slice(0, 4096).arrayBuffer());
+  const s = String.fromCharCode(...b.slice(0, 1024));
+  let t = 'Unknown';
+  if (s.includes('%PDF')) t = 'PDF';
+  else if (s.startsWith('RIFF') && s.slice(8, 11).toLowerCase() === 'cdr') t = 'CorelDRAW (CDR)';
+  else if (s.startsWith('PK')) t = f.name.toLowerCase().endsWith('.cdr') ? 'CorelDRAW (CDR)' : 'ZIP archive';
+  else if (s.startsWith('8BPS')) t = 'Photoshop (PSD)';
+  setType(t);
+  if (!['PDF', 'CorelDRAW (CDR)'].includes(t)) setMsg('This file does not look like a PDF or CDR. You can still try, but it will probably be refused.', 'err');
+}
+
+function formats(){ const f = []; if ($('png').checked) f.push('png'); if ($('jpg').checked) f.push('jpg'); return f; }
+function dpi(){ return document.querySelector('input[name=dpi]:checked').value; }
+
+$('go').onclick = () => {
+  if (!file) return setMsg('Please choose a file first.', 'err');
+  if (!formats().length) return setMsg('Please tick PNG or JPG (or both).', 'err');
+  $('go').disabled = true; $('results').classList.add('hidden'); pictures = null;
+  setMsg('Uploading...'); setBar(0);
+  const fd = new FormData(); fd.append('file', file);
+  const xhr = new XMLHttpRequest();
+  xhr.open('POST', '/api/upload');
+  xhr.upload.onprogress = e => { if (e.lengthComputable) setBar(e.loaded / e.total * 25); };
+  xhr.onload = () => {
+    let r = {}; try { r = JSON.parse(xhr.responseText); } catch (e) {}
+    if (xhr.status !== 200) { setBar(0); $('go').disabled = false; if (r.type) setType(r.type);
+      return setMsg(r.error || 'Upload failed. Please try again.', 'err'); }
+    job = r.job; setType(r.type); setMsg('Uploaded. Working...'); poll();
+  };
+  xhr.onerror = () => { $('go').disabled = false; setMsg('Upload failed. Check your internet and try again.', 'err'); };
+  xhr.send(fd);
+};
+
+function poll(){
+  fetch('/api/job/' + job).then(r => r.json()).then(j => {
+    setBar(25 + (j.progress || 0) * 0.75);
+    if (j.status === 'error') { $('go').disabled = false; return setMsg(j.message, 'err'); }
+    if (j.status !== 'done') { setMsg(j.message || 'Working...'); return setTimeout(poll, 700); }
+    $('go').disabled = false; meta = j.meta;
+    setMsg(j.message, meta.products.length ? 'ok' : 'err');
+    sizes = {}; meta.products.forEach(p => sizes[p.id] = p.kind); meta.smalls.forEach(p => sizes[p.id] = 'original');
+    showResults();
+  }).catch(() => setTimeout(poll, 1500));
+}
+
+function imgUrl(kind, id, fmt, extra){
+  const base = kind === 'item' ? `/api/job/${job}/img/${id}?size=${sizes[id]}` :
+               kind === 'page' ? `/api/job/${job}/page/${id}?x=1` : `/api/job/${job}/picture/${id}?x=1`;
+  return `${base}&fmt=${fmt}&dpi=${dpi()}${extra || ''}`;
+}
+function previewFmt(){ return $('png').checked ? 'png' : 'jpg'; }
+
+function download(url){ const a = document.createElement('a'); a.href = url; a.download = ''; document.body.appendChild(a); a.click(); a.remove(); }
+
+function card(kind, id, title, sub, withSize){
+  const c = document.createElement('div'); c.className = 'card';
+  const pv = document.createElement('div'); pv.className = 'pv' + (previewFmt() === 'png' ? ' checker' : '');
+  if (kind !== 'item') pv.style.aspectRatio = 'auto';
+  const im = document.createElement('img'); im.alt = title; im.loading = 'lazy';
+  im.src = kind === 'page' ? imgUrl('page', id, 'jpg', '&thumb=1') : imgUrl(kind, id, previewFmt());
+  pv.appendChild(im); c.appendChild(pv);
+  const n = document.createElement('div'); n.className = 'name'; n.textContent = title; c.appendChild(n);
+  const m = document.createElement('div'); m.className = 'meta'; m.textContent = sub; c.appendChild(m);
+  if (withSize){
+    const s = document.createElement('select');
+    for (const [k, v] of Object.entries(presets)) { const o = document.createElement('option'); o.value = k; o.textContent = v; s.appendChild(o); }
+    s.value = sizes[id];
+    s.onchange = () => { sizes[id] = s.value; im.src = imgUrl(kind, id, previewFmt()); updateMeta(); };
+    c.appendChild(s);
+  }
+  const dl = document.createElement('div'); dl.className = 'dl';
+  formats().forEach(f => { const b = document.createElement('button'); b.textContent = '⬇ ' + f.toUpperCase();
+    b.onclick = () => download(imgUrl(kind, id, f, '&dl=1')); dl.appendChild(b); });
+  c.appendChild(dl);
+  function updateMeta(){}
+  return c;
+}
+
+const KIND_NOTE = {label: 'size picked from the text on the sheet', shape: 'size picked from the shape', default: ''};
+
+function showResults(){
+  if (!meta) return;
+  $('results').classList.remove('hidden');
+  const g = $('grid'); g.innerHTML = '';
+  $('rtitle').textContent = `Products (${meta.products.length})`;
+  meta.products.forEach(p => g.appendChild(card('item', p.id, p.name, `Page ${p.page}` + (KIND_NOTE[p.kind_reason] ? ' · ' + KIND_NOTE[p.kind_reason] : ''), true)));
+  const ex = $('extras'); ex.innerHTML = '';
+  if ($('x_smalls').checked && meta.smalls.length) addSection(ex, `Small logos / icons (${meta.smalls.length})`, meta.smalls.map(s => card('item', s.id, s.name, `Page ${s.page}`, true)));
+  if ($('x_smalls').checked && !meta.smalls.length) addSection(ex, 'Small logos / icons: none found', []);
+  if ($('x_pages').checked) { const arr = []; for (let i = 1; i <= meta.pages; i++) arr.push(card('page', i, 'page' + i, 'Full page', false)); addSection(ex, 'Full pages', arr); }
+  if ($('x_pictures').checked) {
+    if (pictures === null) { addSection(ex, 'Pictures stored in file: loading...', []);
+      fetch(`/api/job/${job}/pictures`).then(r => r.json()).then(r => { pictures = r.pictures || []; showResults(); }); }
+    else addSection(ex, `Pictures stored in file (${pictures.length})`, pictures.map(n => card('picture', n, n, 'Stored picture', false)));
+  }
+  $('ziphint').textContent = 'ZIP: ' + formats().map(f => f.toUpperCase()).join(' + ') + ` at ${dpi()} DPI` + ' + copy of your file';
+}
+function addSection(parent, title, cards){
+  const h = document.createElement('div'); h.className = 'section-title'; h.textContent = title; parent.appendChild(h);
+  const g = document.createElement('div'); g.className = 'grid'; cards.forEach(c => g.appendChild(c)); parent.appendChild(g);
+}
+
+// changing formats / dpi / extras works instantly, also after extraction
+['png', 'jpg', 'x_smalls', 'x_pictures', 'x_pages'].forEach(id => $(id).addEventListener('change', () => {
+  if (!formats().length) { setMsg('Please tick PNG or JPG (or both).', 'err'); }
+  else if ($('msg').classList.contains('err') && meta) setMsg('');
+  if (meta && formats().length) showResults();
+}));
+document.querySelectorAll('input[name=dpi]').forEach(r => r.addEventListener('change', () => { if (meta) showResults(); }));
+
+$('zip').onclick = async () => {
+  if (!formats().length) return setMsg('Please tick PNG or JPG (or both).', 'err');
+  const b = $('zip'); b.disabled = true; const old = b.textContent; b.textContent = 'Making ZIP...';
+  try {
+    const r = await fetch(`/api/job/${job}/zip`, {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({formats: formats(), dpi: dpi(), sizes,
+        include: {smalls: $('x_smalls').checked, pictures: $('x_pictures').checked, pages: $('x_pages').checked}})});
+    if (!r.ok) { let e = {}; try { e = await r.json(); } catch (x) {} throw new Error(e.error || 'ZIP failed.'); }
+    const blob = await r.blob();
+    const cd = r.headers.get('Content-Disposition') || ''; const m = cd.match(/filename\*?=(?:UTF-8'')?"?([^";]+)/i);
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = m ? decodeURIComponent(m[1]) : 'products.zip';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  } catch (e) { setMsg(e.message, 'err'); }
+  b.disabled = false; b.textContent = old;
+};
+</script>
+</body>
+</html>

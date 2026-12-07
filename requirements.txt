@@ -1,0 +1,7 @@
+flask>=3.0
+gunicorn>=22.0
+pypdfium2>=5.0
+pikepdf>=9.0
+pillow>=11.0
+numpy>=2.0
+opencv-python-headless>=4.10
